@@ -366,9 +366,10 @@ Please report security vulnerabilities to security@ghostmesh.local
 
 - Docs: See README.md
 - Issues: GitHub Issues
-- Email: support@ghostmesh.local
-
+- Email: beelyboss100@gmail.com
+- author beelyn smith (pain)
 ---
 
 **GhostMesh** - Building encrypted communication for a decentralized future.
+# Ghostmesh
 # Ghostmesh

@@ -360,7 +360,7 @@ Contributions welcome! Please:
 
 ## Security Disclosure
 
-Please report security vulnerabilities to security@ghostmesh.local
+Please report security vulnerabilities to beelyboss100@gmail.com
 
 ## Support
 

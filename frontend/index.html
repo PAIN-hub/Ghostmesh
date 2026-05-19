@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GhostMesh - Encrypted Realtime Chat Platform">
+    <meta name="theme-color" content="#0a0e27">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>GhostMesh - Encrypted Chat</title>
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div id="app"></div>
+    
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-text">Initializing Encryption...</div>
+        </div>
+    </div>
+    
+    <!-- Main app container -->
+    <main id="main" class="hidden">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-logo">
+                    <span class="logo-text">GHOSTMESH</span>
+                    <span class="logo-subtitle">Encrypted Relay</span>
+                </div>
+                <div class="navbar-menu">
+                    <button id="nav-rooms" class="nav-btn" data-page="rooms">
+                        <i class="fas fa-comments"></i>
+                        <span>Rooms</span>
+                    </button>
+                    <button id="nav-security" class="nav-btn" data-page="security">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security</span>
+                    </button>
+                    <button id="nav-profile" class="nav-btn" data-page="profile">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </button>
+                    <button id="nav-logout" class="nav-btn danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Page container -->
+        <div class="page-container">
+            <!-- Login page -->
+            <div id="page-login" class="page active">
+                <div class="login-container">
+                    <div class="login-card">
+                        <div class="login-header">
+                            <h1>GHOSTMESH</h1>
+                            <p>Encrypted Realtime Chat</p>
+                        </div>
+                        
+                        <div class="login-tabs">
+                            <button class="tab-btn active" data-tab="guest">Guest Mode</button>
+                            <button class="tab-btn" data-tab="login">Login</button>
+                        </div>
+                        
+                        <!-- Guest Login Form -->
+                        <form id="guest-login-form" class="login-form active">
+                            <div class="form-group">
+                                <label for="guest-codename">Codename</label>
+                                <input type="text" id="guest-codename" placeholder="Choose your hacker alias" required>
+                                <small class="help-text">3-50 alphanumeric characters</small>
+                            </div>
+                            
+                            <div class="avatar-preview">
+                                <div id="avatar-sigil" class="sigil-preview"></div>
+                                <div class="avatar-colors">
+                                    <label>Avatar Color:</label>
+                                    <div class="color-picker">
+                                        <input type="color" id="avatar-color" value="#00ffff">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <span>Enter Encrypted Realm</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                            
+                            <div class="login-info">
+                                <p><i class="fas fa-info-circle"></i> Your identity expires when you logout</p>
+                            </div>
+                        </form>
+                        
+                        <!-- Password Login Form -->
+                        <form id="password-login-form" class="login-form">
+                            <div class="form-group">
+                                <label for="login-codename">Codename</label>
+                                <input type="text" id="login-codename" placeholder="Your codename" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="login-password">Password</label>
+                                <input type="password" id="login-password" placeholder="Your password" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <span>Login</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </form>
+                        
+                        <div class="login-footer">
+                            <p class="encrypted-badge">
+                                <i class="fas fa-lock"></i> End-to-End Encrypted
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rooms page -->
+            <div id="page-rooms" class="page">
+                <div class="page-header">
+                    <h2>Chat Rooms</h2>
+                    <button id="create-room-btn" class="btn btn-secondary">
+                        <i class="fas fa-plus"></i> Create Room
+                    </button>
+                </div>
+                
+                <div id="rooms-grid" class="rooms-grid">
+                    <!-- Rooms will be populated here -->
+                </div>
+            </div>
+            
+            <!-- Chat page -->
+            <div id="page-chat" class="page">
+                <div class="chat-container">
+                    <div class="chat-sidebar">
+                        <div class="room-header">
+                            <h3 id="current-room-name">Room Name</h3>
+                            <button id="leave-room-btn" class="btn btn-small">Leave</button>
+                        </div>
+                        
+                        <div class="members-list">
+                            <h4>Members</h4>
+                            <div id="members" class="members">
+                                <!-- Members will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-main">
+                        <div id="messages" class="messages">
+                            <!-- Messages will appear here -->
+                        </div>
+                        
+                        <div class="typing-indicator" id="typing-indicator">
+                            <span class="typer">Someone is typing</span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                        </div>
+                        
+                        <div class="chat-input">
+                            <form id="message-form" class="message-form">
+                                <input type="file" id="file-input" style="display: none">
+                                <button type="button" id="file-btn" class="btn-icon">
+                                    <i class="fas fa-paperclip"></i>
+                                </button>
+                                <input type="text" id="message-input" placeholder="Type encrypted message..." required>
+                                <button type="submit" class="btn-icon primary">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Dashboard -->
+            <div id="page-security" class="page">
+                <div class="page-header">
+                    <h2>Security Dashboard</h2>
+                </div>
+                
+                <div class="security-grid">
+                    <div class="security-card">
+                        <h3>Encryption Status</h3>
+                        <div class="status-item">
+                            <span>Connection Status:</span>
+                            <span id="encryption-status" class="status-badge">Connected</span>
+                        </div>
+                        <div class="status-item">
+                            <span>Public Key Fingerprint:</span>
+                            <span id="key-fingerprint" class="fingerprint">Loading...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="security-card">
+                        <h3>Active Sessions</h3>
+                        <div id="sessions-list" class="sessions-list">
+                            <!-- Sessions will be listed here -->
+                        </div>
+                    </div>
+                    
+                    <div class="security-card">
+                        <h3>Recent Events</h3>
+                        <div id="events-list" class="events-list">
+                            <!-- Security events will be listed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile page -->
+            <div id="page-profile" class="page">
+                <div class="page-header">
+                    <h2>Profile</h2>
+                </div>
+                
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <div id="profile-sigil" class="sigil-preview large"></div>
+                        <div id="profile-status" class="online-badge">Online</div>
+                    </div>
+                    
+                    <div class="profile-info">
+                        <div class="profile-item">
+                            <label>Codename:</label>
+                            <span id="profile-codename">Loading...</span>
+                        </div>
+                        
+                        <div class="profile-item">
+                            <label>Device Sessions:</label>
+                            <div id="profile-sessions" class="sessions-compact">
+                                <!-- Sessions will be listed here -->
+                            </div>
+                        </div>
+                        
+                        <div class="profile-actions">
+                            <button id="regenerate-keys-btn" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i> Regenerate Keys
+                            </button>
+                            <button id="export-backup-btn" class="btn btn-secondary">
+                                <i class="fas fa-download"></i> Export Backup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Particle background -->
+    <div id="particle-container" class="particle-container"></div>
+    
+    <!-- Grid overlay -->
+    <div class="grid-overlay"></div>
+    
+    <!-- Modal templates -->
+    <template id="create-room-modal">
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <h3>Create New Room</h3>
+                <form id="create-room-form">
+                    <div class="form-group">
+                        <label for="room-name">Room Name</label>
+                        <input type="text" id="room-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="room-type">Type</label>
+                        <select id="room-type">
+                            <option value="public">Public</option>
+                            <option value="private">Private</option>
+                            <option value="blackout">Blackout (Temporary)</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Create</button>
+                        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+    
+    <!-- Scripts -->
+    <script src="js/vendor/font-awesome.min.js"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+services:
+  # PostgreSQL Database
+  - type: pserv
+    name: ghostmesh-postgres
+    plan: starter
+    ipAllowList: []
+    postgresVersion: 15
+    databaseName: ghostmesh_db
+    user: ghostmesh
+    pass: ${DB_PASSWORD}
+    region: ohio
+    preDeployCommand: ""
+    postDeployCommand: python manage.py migrate
+    externalDatabaseUrl: ${DATABASE_URL}
+    
+  # Redis Cache
+  - type: redis
+    name: ghostmesh-redis
+    plan: starter
+    ipAllowList: []
+    region: ohio
+    evictionPolicy: noeviction
+    
+  # Web Service (Daphne + Django)
+  - type: web
+    name: ghostmesh-web
+    plan: starter
+    runtime: python
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
+    startCommand: "daphne -b 0.0.0.0 -p $PORT ghostmesh.asgi:application"
+    region: ohio
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: "*.render.com,ghostmesh.app"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: DATABASE_URL
+        fromService:
+          type: pserv
+          name: ghostmesh-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: ghostmesh-redis
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://ghostmesh.app"
+    headers:
+      - http:
+        - path: /
+          matchType: prefix
+    routes:
+      - type: http
+        source: /
+        destination: /
+    numInstances: 1
+    
+  # Static File Server (Optional - for serving frontend)
+  - type: static_site
+    name: ghostmesh-frontend
+    buildCommand: "cd frontend && npm install && npm run build"
+    staticPublishPath: frontend/dist
+    routes:
+      - path: /static
+        destination: /
+      - path: /
+        destination: /index.html
